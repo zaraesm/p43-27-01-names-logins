@@ -7,8 +7,37 @@ class Program
     // Пример: "Akhmetova Aigerim Bolatkyzy" → "akhmetova.a", "Shcherbakov Fyodor Pavlovich" → "shcherbako.f"
     static string Login(string latinName)
     {
-        // TODO: напишите решение здесь
-        return "";
+      string[] parts = latinName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+    string surname = parts[0].ToLower();
+    string name = parts[1].ToLower();
+
+    string cleanSurname = "";
+
+    foreach (char c in surname)
+    {
+        if (c >= 'a' && c <= 'z')
+        {
+            cleanSurname += c;
+        }
+    }
+
+    if (cleanSurname.Length > 10)
+    {
+        cleanSurname = cleanSurname.Substring(0, 10);
+    }
+
+    string cleanName = "";
+
+    foreach (char c in name)
+    {
+        if (c >= 'a' && c <= 'z')
+        {
+            cleanName += c;
+        }
+    }
+
+    return cleanSurname + "." + cleanName[0];
     }
 
     // 2) Логины для всей группы, в том же порядке, что и names.
@@ -17,8 +46,26 @@ class Program
     // Пример: "Kim Anna", "Kim Aleksei", "Li Yan", "Kim Arina" → "kim.a", "kim.a2", "li.y", "kim.a3"
     static string[] UniqueLogins(string[] names)
     {
-        // TODO: напишите решение здесь
-        return new string[0];
+      string[] result = new string[names.Length];
+
+    Dictionary<string, int> counts = new Dictionary<string, int>();
+
+    for (int i = 0; i < names.Length; i++)
+    {
+        string login = Login(names[i]);
+
+        if (counts.ContainsKey(login))
+        {
+            counts[login]++;
+            result[i] = login + counts[login];
+        }
+        else
+        {
+            counts[login] = 1;
+            result[i] = login;
+        }
+    }
+        return result;
     }
 
     // 3) Проверка пароля. Верните причину по ПЕРВОМУ нарушенному правилу, в таком порядке:
@@ -33,8 +80,45 @@ class Program
     // Пример: CheckPassword("kim.a", "Kim12345a") → "содержит логин"
     static string CheckPassword(string login, string password)
     {
-        // TODO: напишите решение здесь
-        return "";
+       
+    if (password.Length < 8)
+        return "короче 8 символов";
+
+    if (password.Any(char.IsWhiteSpace))
+        return "есть пробел";
+
+        bool hasDigit = false;
+    bool hasUpper = false;
+    bool hasLower = false;
+
+    foreach (char c in password)
+    {
+        if (c >= '0' && c <= '9')
+            hasDigit = true;
+
+        if (c >= 'A' && c <= 'Z')
+            hasUpper = true;
+
+        if (c >= 'a' && c <= 'z')
+            hasLower = true;
+    }
+
+    if (!hasDigit)
+        return "нет цифры";
+
+    if (!hasUpper)
+        return "нет заглавной буквы";
+
+    if (!hasLower)
+        return "нет строчной буквы";
+
+    int dot = login.IndexOf('.');
+    string surname = dot >= 0 ? login.Substring(0, dot) : login;
+
+    if (password.Contains(surname, StringComparison.OrdinalIgnoreCase))
+        return "содержит логин";
+
+    return "надёжный";
     }
 
     static void Main(string[] args)
